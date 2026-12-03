@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>詩人道場 ― 青空文庫で学ぶ12週間</title>
+<meta name="description" content="青空文庫の著作権の切れた名詩を師に、詩以外の文芸に素養のある人のための詩人育成アプリ。12週間プログラム、解剖シート、創作工房、7項目採点。">
+<style>
+:root{--ink:#18202e;--paper:#f7f1e3;--paper2:#efe6d0;--indigo:#1d2a4a;--indigo2:#2c4370;--gold:#c9a227;--gold2:#e8c95a;--vermil:#b33a2b;--muted:#6b7280;--card:#fffdf6;--line:#ddd0b0}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:var(--indigo);color:var(--ink)}
+button,input,textarea,select{font:inherit}
+.hero{position:relative;padding:34px 18px 26px;color:#f7f1e3;background:radial-gradient(600px 300px at 85% -10%,rgba(232,201,90,.35),transparent 60%),linear-gradient(180deg,#101a33,#1d2a4a 70%,#24365e);overflow:hidden}
+.hero .moon{position:absolute;right:22px;top:18px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#e8c95a 65%,#c9a227);box-shadow:0 0 42px rgba(232,201,90,.55)}
+.hero h1{margin:0;font-size:42px;letter-spacing:.14em;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.hero .sub{margin-top:8px;font-size:15px;opacity:.92;letter-spacing:.06em}
+.hero .lead{margin-top:14px;font-size:13.5px;line-height:1.9;max-width:640px;opacity:.95}
+.hero .cta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:12px 18px;cursor:pointer;font-weight:700;letter-spacing:.04em}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#221a00;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 10px;background:rgba(16,26,51,.96);backdrop-filter:blur(6px)}
+nav.tabs button{flex:0 0 auto;border:1px solid rgba(255,255,255,.22);background:transparent;color:#e9e2cf;border-radius:999px;padding:9px 14px;cursor:pointer;font-size:14px}
+nav.tabs button.on{background:var(--gold);color:#221a00;border-color:var(--gold);font-weight:700}
+main{max-width:860px;margin:0 auto;padding:16px 14px 70px}
+section.page{display:none} section.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 6px 20px rgba(10,15,30,.18)}
+.card h2{margin:0 0 10px;font-size:21px;color:var(--indigo)} .card h3{margin:16px 0 8px;font-size:17px;color:var(--indigo2)}
+.card p,.card li{line-height:1.9;font-size:14.5px}
+.progresswrap{background:#e7ddc2;border-radius:999px;height:14px;overflow:hidden}
+.progressbar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--vermil));transition:width .4s}
+.small{font-size:12.5px;color:var(--muted)} .gold{color:var(--gold)} .red{color:var(--vermil);font-weight:700}
+.week{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden;background:#fff}
+.weekhead{width:100%;text-align:left;background:var(--paper2);border:0;padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.weekhead b{font-size:15.5px;color:var(--indigo)} .weekbody{display:none;padding:14px 16px} .week.open .weekbody{display:block}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px;line-height:1.7}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--vermil)}
+.poem{background:#fbf7ea;border-left:4px solid var(--gold);padding:12px 14px;white-space:pre-line;line-height:2;font-size:14.5px;border-radius:0 10px 10px 0}
+.poetgrid{display:grid;grid-template-columns:1fr;gap:12px} @media(min-width:640px){.poetgrid{grid-template-columns:1fr 1fr}}
+.poet{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.poet b{font-size:16px;color:var(--indigo)} .poet span{display:block;margin-top:6px;font-size:13px;line-height:1.7;color:#444}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;line-height:1.9;background:#fffef9;min-height:180px}
+input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fffef9}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{background:#efe6d0;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12.5px}
+.warn{background:#fdeceb;border:1px solid #f0b7ae;color:#7c2114;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.8;display:none}
+.ok{background:#eaf5e6;border:1px solid #b9d9ae;color:#234d1a;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.8;display:none}
+.range-row{margin:12px 0}.range-row label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--indigo)}
+input[type=range]{width:100%;accent-color:var(--vermil)}
+.scorebig{font-size:38px;font-weight:800;color:var(--indigo)} 
+.saved{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#fff}
+.saved b{color:var(--indigo)} .saved pre{white-space:pre-wrap;font-family:inherit;line-height:1.9;font-size:14px;margin:8px 0}
+.timer{font-size:34px;font-weight:800;letter-spacing:.08em;color:var(--indigo);text-align:center;margin:8px 0}
+footer{color:#cfd6e6;text-align:center;font-size:12px;padding:24px 14px 40px;line-height:1.9}
+a{color:var(--indigo2);font-weight:700}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="moon"></div>
+<div class="kicker">AOZORA POET DOJO</div>
+<h1>詩人道場</h1>
+<div class="sub">青空文庫で学ぶ、12週間の詩人育成</div>
+<p class="lead">師は、著作権の切れた7人の名詩人。藤村・白秋・朔太郎・賢治・光太郎・啄木・晶子。対象は、詩以外の文芸に素養のある人。強みは残し、説明と起承転結の罠だけを外していく。</p>
+<div class="cta"><button class="btn btn-gold" onclick="go('today')">今日の稽古を始める</button><button class="btn btn-ghost" onclick="go('write')">創作工房へ</button></div>
+</header>
+
+<nav class="tabs" id="tabs">
+<button data-p="today" class="on">今日</button><button data-p="weeks">12週間</button><button data-p="masters">師を読む</button><button data-p="write">書く</button><button data-p="score">採点</button><button data-p="words">詩語帳</button><button data-p="mine">自分の詩</button>
+</nav>
+
+<main>
+<!-- TODAY -->
+<section class="page on" id="p-today">
+<div class="card"><h2>進み具合</h2><div class="progresswrap"><div class="progressbar" id="prog"></div></div><p class="small" id="progtxt">0 / 12 週 完了</p>
+<h3>毎日の型 ― 35分</h3><p>音読10分 → 解剖10分 → 転写と変奏15分。黙読で終わらせない。声に出し、録音して聞き返すのがこの道場の決まり。</p>
+<div class="timer" id="timer">10:00</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn btn-gold" onclick="startTimer(600)">音読10分</button><button class="btn" style="background:var(--paper2)" onclick="startTimer(900)">変奏15分</button><button class="btn" style="background:var(--paper2)" onclick="stopTimer()">止める</button></div></div>
+
+<div class="card"><h2>第1日 ― まずこれだけ</h2>
+<label class="check"><input type="checkbox" class="daycheck" data-k="d1">朔太郎「竹」を3回、声に出して読む</label>
+<div class="poem">光る地面に竹が生え、
+青竹が生え、
+地下には竹の根が生え、
+根がしだいにほそらみ、
+根の先より繊毛が生え、
+かすかにけぶる繊毛が生え、
+かすかにふるえ。
+――萩原朔太郎「竹」（『月に吠える』、青空文庫）</div>
+<label class="check"><input type="checkbox" class="daycheck" data-k="d2">部屋から見える植物か物を1つ選び、感情名を使わず12行書く（工房へ）</label>
+<label class="check"><input type="checkbox" class="daycheck" data-k="d3">反復を1つ決めて、3回使う</label>
+<label class="check"><input type="checkbox" class="daycheck" data-k="d4">書き終えたら、説明している行を全部消して読み直す</label>
+<p><button class="btn btn-gold" onclick="go('write')">工房で書く</button></p></div>
+
+<div class="card"><h2>良い詩の7条件</h2><ol>
+<li><b>リズムが感情を運ぶ</b> ― 感情名を書くな、身体感覚と反復で書け（朔太郎）</li>
+<li><b>私を現象として見る</b> ― 遠い語彙の衝突で像を作れ（賢治）</li>
+<li><b>削ることが作ること</b> ― 核の2行が立つまで削れ（光太郎）</li>
+<li><b>音が意味に先立つ</b> ― 音読で気持ちいい行を残せ（白秋・藤村）</li>
+<li><b>小さな動作に一生が入る</b> ― 事件を捨て、動作を残せ（啄木）</li>
+<li><b>身体から問い返す</b> ― 観念は身体を通った時だけ詩になる（晶子）</li>
+<li><b>行分けは切れである</b> ― 一行ごとに、なぜここで切るか答えよ</li></ol>
+<p class="small">良い詩が決してしないこと：感情の説明で終わる／最後に教訓を付ける／綺麗な言葉だけで像がない／言いたいことを最初から全部言う。</p></div>
+</section>
+
+<!-- WEEKS -->
+<section class="page" id="p-weeks"><div class="card"><h2>12週間プログラム</h2><p>週を開いて、課題と実作を確認。終わったらチェックを入れる。進み具合はこの端末に保存される。</p><div id="weeklist"></div></div></section>
+
+<!-- MASTERS -->
+<section class="page" id="p-masters"><div class="card"><h2>師を読む ― 青空文庫の7人</h2><p>人を押すと、代表の一節と解剖が出る。本文は青空文庫で全文が読める（著作権保護期間終了）。</p><div class="poetgrid" id="poetgrid"></div><div id="poetdetail"></div></div></section>
+
+<!-- WRITE -->
+<section class="page" id="p-write"><div class="card"><h2>創作工房</h2>
+<p class="small">感情名チェッカー、反復カウンター、行数・文字数が付いた稽古場。保存はこの端末の中だけ。</p>
+<input type="text" id="wtitle" placeholder="題名（あとで付けてもよい）">
+<div style="height:10px"></div><textarea id="wbody" placeholder="一行ずつ、息の切れるところで改行して書く。"></textarea>
+<div class="stat"><span class="chip" id="st-lines">0 行</span><span class="chip" id="st-chars">0 字</span><span class="chip" id="st-rep">反復：なし</span></div>
+<div class="warn" id="banwarn"></div><div class="ok" id="okbox"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-gold" onclick="savePoem()">この詩を保存</button><button class="btn" style="background:var(--paper2)" onclick="cutExplain()">説明っぽい行に印を付ける</button><button class="btn" style="background:var(--paper2)" onclick="go('score')">採点へ進む</button></div>
+<p class="small">「説明っぽい行」は目安：〜だから、〜ということ、〜なのだ、つまり、で終わる行を拾う。消すかどうかは作者が決める。</p></div></section>
+
+<!-- SCORE -->
+<section class="page" id="p-score"><div class="card"><h2>採点 ― 7つの物差し</h2><p>各5点、35点満点。25点以上で詩として成立。ただし「像」か「神経」が1点なら、合計に関係なく書き直し（道場のゲート）。</p><div id="ranges"></div>
+<div style="text-align:center;margin:16px 0"><div class="scorebig"><span id="total">7</span> / 35</div><p id="verdict" class="small"></p></div></div></section>
+
+<!-- WORDS -->
+<section class="page" id="p-words"><div class="card"><h2>詩語帳 ― 自分だけの言葉100語</h2><p>第11週の稽古。自分の生活・仕事・故郷からしか出てこない言葉を集める。師の真似でない声は、ここから生まれる。</p>
+<div style="display:flex;gap:8px"><input type="text" id="newword" placeholder="例：軒、稜線、原稿、朝の駅"><button class="btn btn-gold" onclick="addWord()">追加</button></div>
+<div class="stat" id="wordlist"></div><p class="small" id="wordcount">0 / 100 語</p></div></section>
+
+<!-- MINE -->
+<section class="page" id="p-mine"><div class="card"><h2>自分の詩</h2><p class="small">工房で保存した詩。第12週では、ここから10篇を選んで小詩集を編む。</p><div id="savedlist"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-gold" onclick="exportPoems()">全部をテキストで書き出す</button></div></div></section>
+</main>
+<footer>詩人道場 ― 青空文庫の名詩を師とする12週間<br>出典：宮沢賢治『春と修羅』／萩原朔太郎『月に吠える』／高村光太郎『道程』『智恵子抄』／北原白秋『邪宗門』『思ひ出』／島崎藤村『藤村詩抄』／石川啄木『一握の砂』／与謝野晶子『みだれ髪』（いずれも青空文庫、著作権保護期間終了）</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function go(p){$$('section.page').forEach(e=>e.classList.remove('on'));$('#p-'+p).classList.add('on');$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));window.scrollTo({top:0,behavior:'smooth'})}
+$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+// weeks data
+const WEEKS=[
+["第1-2週","音の耳を作る","藤村・白秋","藤村「初恋」「椰子の実」、白秋『邪宗門』冒頭","同じ情景を七五調と口語自由詩で書き比べる。各12行。","音読して心地よい行と、意味だけで置いた行の区別がつく"],
+["第3-4週","感情の神経","朔太郎","「竹」「地面の底の病気の顔」「悲しい月夜」「猫」","感情名を一切使わず、不安と喜びを各1篇。反復を必ず3回使う。","読者が感情名を当てられるのに、本文にその語がない"],
+["第5-6週","心象スケッチ","賢治","『春と修羅』序、「春と修羅」「屈折率」「くらかけの雪」","散歩15分の心象を日付入りで。科学・専門語を5つ以上。括弧の声も1篇。","風景描写でなく、心が風景を通して見えている"],
+["第7-8週","彫刻的推敲","光太郎","「道程」102行版と9行版の比較、「レモン哀歌」","第5-6週の自作を半分に削り、核2行から9-15行に彫り直す。","削って良くなった理由を行ごとに説明できる"],
+["第9-10週","日常と身体","啄木・晶子","『一握の砂』毎日10首、『みだれ髪』毎日10首","三行書きで日常の動作だけを10篇。うち3篇は身体から観念へ問い返す。","大きな題材なしで読後感が残る"],
+["第11週","自分の語彙世界","自分","詩語帳100語","20語だけで1篇。同じ題材をその20語なしでもう1篇。","師の誰の真似でもない声が出始める"],
+["第12週","詩集を編む","卒業制作","朔太郎と賢治の序を手本に","自作から10篇を選び小詩集に。巻頭に詩論400字。音読で最終推敲。","10篇＋詩論で一冊として立つ"]];
+const wl=$('#weeklist');
+WEEKS.forEach((w,i)=>{const d=document.createElement('div');d.className='week';d.innerHTML=`<button class="weekhead"><b>${w[0]}　${w[1]} ― ${w[2]}</b><span>▾</span></button><div class="weekbody"><p><b>課題詩：</b>${w[3]}</p><p><b>実作：</b>${w[4]}</p><p><b>到達点：</b>${w[5]}</p><label class="check"><input type="checkbox" class="weekcheck" data-i="${i}">この週を終えた</label></div>`;d.querySelector('.weekhead').onclick=()=>d.classList.toggle('open');wl.appendChild(d)});
+// poets
+const POETS=[
+["萩原朔太郎","『月に吠える』","感情の神経","かたき地面に竹が生え、\n地上にするどく竹が生え、\nまつしぐらに竹が生え、\n凍れる節節りんりんと、\n青空のもとに竹が生え、\n竹、竹、竹が生え。","反復は飾りではない。同じ言葉を重ねるたび、感情の圧が上がる。説明できない『にほひ』をリズムで運ぶのが朔太郎の発明。解剖：反復の回数と、感情名が無いことを確かめよ。","https://www.aozora.gr.jp/cards/000067/card2118.html"],
+["宮沢賢治","『春と修羅』","心象スケッチ","わたくしといふ現象は\n仮定された有機交流電燈の\nひとつの青い照明です","私を主人公にせず、風景と明滅する一つの現象に置く。鉱物・科学・宗教の遠い語彙の衝突が像を作る。解剖：自分の専門語彙がどこで詩語に変わるか見よ。","https://www.aozora.gr.jp/cards/000081/card1058.html"],
+["高村光太郎","『道程』","彫刻的推敲","僕の前に道はない\n僕の後ろに道は出來る","初出102行が詩集では9行に。削ることは捨てることではなく、核を彫り出すこと。解剖：この9行に足せる行があるか、試しに考えてみよ。無い、が答えになる。","https://www.aozora.gr.jp/cards/001168/card42932.html"],
+["北原白秋","『邪宗門』『思ひ出』","音と色彩","言葉は意味の前に音で酔わせる。色彩語と響きの連なりで世界を染める耽美。","解剖：意味を追わず、声に出して母音の流れだけを聞け。","https://www.aozora.gr.jp/cards/000106/card725.html"],
+["島崎藤村","『若菜集』『落梅集』","定型から抒情へ","まだあげ初めし前髪の\n林檎のもとに見えしとき\n前にさしたる花櫛の\n花ある君と思ひけり\n――「初恋」","七五調の調べに青春の息を乗せ、日本の近代抒情が始まった。解剖：定型のリズムが感情をどう支えるか。","https://www.aozora.gr.jp/cards/000158/card18352.html"],
+["石川啄木","『一握の砂』","日常の動作","いのちなき砂のかなしさよ\nさらさらと\n握れば指のあひだより落つ","事件も結論もない。砂を握る動作だけで、かなしさが立つ。三行書きは詩への入口にもなる。解剖：動作の動詞だけ抜き出してみよ。","https://www.aozora.gr.jp/cards/000153/card816.html"],
+["与謝野晶子","『みだれ髪』","身体から問う","やは肌のあつき血汐にふれも見で\nさびしからずや道を説く君","抽象的な正しさへ、肌と血の具体で問い返す。観念は身体を通った時だけ詩になる。解剖：問いの形で終わる力を感じよ。","https://www.aozora.gr.jp/cards/000885/card1545.html"]];
+const pg=$('#poetgrid');
+POETS.forEach((p,i)=>{const b=document.createElement('button');b.className='poet';b.innerHTML=`<b>${p[0]}</b> ${p[1]}<span>${p[2]} ― 押して解剖を開く</span>`;b.onclick=()=>{$('#poetdetail').innerHTML=`<div class="card"><h3>${p[0]} ― ${p[2]}</h3><div class="poem">${p[3]}</div><p>${p[4]}</p><p><a href="${p[5]}" target="_blank" rel="noopener">青空文庫で全文を読む</a></p></div>`;$('#poetdetail').scrollIntoView({behavior:'smooth'})};pg.appendChild(b)});
+// storage helpers
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('shijin_'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('shijin_'+k,JSON.stringify(v))}};
+function refreshProgress(){const wc=$$('.weekcheck').filter(c=>c.checked).length;const dc=$$('.daycheck').filter(c=>c.checked).length;const pct=Math.round((wc/7)*85+(dc/4)*15);$('#prog').style.width=pct+'%';$('#progtxt').textContent=`週の完了 ${wc} / 7 ブロック　・　第1日 ${dc} / 4　・　全体 ${pct}%`}
+$$('.weekcheck').forEach(c=>{c.checked=!!store.get('week'+c.dataset.i,false);c.onchange=()=>{store.set('week'+c.dataset.i,c.checked);refreshProgress()}});
+$$('.daycheck').forEach(c=>{c.checked=!!store.get('day'+c.dataset.k,false);c.onchange=()=>{store.set('day'+c.dataset.k,c.checked);refreshProgress()}});refreshProgress();
+// timer
+let tInt=null,tLeft=0;function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function startTimer(sec){stopTimer();tLeft=sec;$('#timer').textContent=fmt(tLeft);tInt=setInterval(()=>{tLeft--;$('#timer').textContent=fmt(Math.max(tLeft,0));if(tLeft<=0){stopTimer();$('#timer').textContent='終わり'}},1000)}
+function stopTimer(){if(tInt)clearInterval(tInt);tInt=null}
+// writing studio
+const BAN=['悲しい','かなしい','嬉しい','うれしい','寂しい','さびしい','楽しい','苦しい','幸せ','絶望','感動した','切ない'];
+function analyse(){const v=$('#wbody').value;const lines=v.split('\n').filter(x=>x.trim());$('#st-lines').textContent=lines.length+' 行';$('#st-chars').textContent=v.replace(/\s/g,'').length+' 字';const cnt={};lines.forEach(l=>{const t=l.trim();if(t)cnt[t]=(cnt[t]||0)+1});const rep=Object.entries(cnt).filter(([k,v])=>v>=2).sort((a,b)=>b[1]-a[1])[0];$('#st-rep').textContent=rep?`反復：「${rep[0].slice(0,12)}」×${rep[1]}`:'反復：なし';const hit=BAN.filter(w=>v.includes(w));const bw=$('#banwarn');if(hit.length){bw.style.display='block';bw.innerHTML='感情名が入っている：<b>'+hit.join('、')+'</b><br>朔太郎の稽古では消して、身体感覚と反復に置き換える。'}else bw.style.display='none';const ok=$('#okbox');if(v.trim()&&!hit.length){ok.style.display='block';ok.textContent='感情名なしで書けている。このまま像と行分けを点検しよう。'}else ok.style.display='none'}
+$('#wbody').addEventListener('input',analyse);analyse();
+function cutExplain(){const v=$('#wbody').value.split('\n');const marked=v.map(l=>/(だから|ということ|なのだ|つまり|のである|である。)$/.test(l.trim())&&l.trim()?'【説明？】'+l:l);$('#wbody').value=marked.join('\n');analyse();alert('説明っぽい行の頭に【説明？】を付けた。消すか、像に書き換えるかは作者の判断。')}
+function savePoem(){const t=$('#wtitle').value.trim()||'無題',b=$('#wbody').value;if(!b.trim()){alert('本文が空です');return}const arr=store.get('poems',[]);arr.unshift({t,b,d:new Date().toLocaleDateString('ja-JP')});store.set('poems',arr);renderSaved();alert('保存した。「自分の詩」で読める。')}
+function renderSaved(){const arr=store.get('poems',[]);$('#savedlist').innerHTML=arr.length?arr.map((p,i)=>`<div class="saved"><b>${p.t}</b> <span class="small">${p.d}</span><pre>${p.b.replace(/</g,'&lt;')}</pre><button class="btn" style="background:var(--paper2)" onclick="delPoem(${i})">消す</button></div>`).join(''):'<p class="small">まだ保存した詩はない。工房で書いて保存しよう。</p>'}
+function delPoem(i){const arr=store.get('poems',[]);arr.splice(i,1);store.set('poems',arr);renderSaved()}
+function exportPoems(){const arr=store.get('poems',[]);if(!arr.length){alert('詩がありません');return}const txt=arr.map(p=>p.t+'\n'+p.d+'\n\n'+p.b).join('\n\n----------\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='my_poems.txt';a.click()}
+renderSaved();
+// score
+const CRIT=['音','像','切断','神経','余白','語彙','圧縮'];const rg=$('#ranges');
+CRIT.forEach((c,i)=>{const d=document.createElement('div');d.className='range-row';d.innerHTML=`<label>${c}<span id="rv${i}">1点</span></label><input type="range" min="1" max="5" value="1" id="r${i}">`;rg.appendChild(d);d.querySelector('input').oninput=calcScore});
+function calcScore(){let tot=0,vals=[];CRIT.forEach((c,i)=>{const v=+$('#r'+i).value;vals.push(v);tot+=v;$('#rv'+i).textContent=v+'点'});$('#total').textContent=tot;let msg=tot>=25?'詩として成立。あとは音読で最終確認。':'25点まであと '+(25-tot)+' 点。いちばん低い項目の週に戻ろう。';if(vals[1]===1||vals[3]===1)msg='ゲート：像か神経が1点。合計に関係なく書き直し。';$('#verdict').textContent=msg}
+calcScore();
+// words
+function renderWords(){const w=store.get('words',[]);$('#wordlist').innerHTML=w.map((x,i)=>`<span class="chip">${x} <a href="#" onclick="delWord(${i});return false">×</a></span>`).join('');$('#wordcount').textContent=w.length+' / 100 語'}
+function addWord(){const v=$('#newword').value.trim();if(!v)return;const w=store.get('words',[]);w.push(v);store.set('words',w);$('#newword').value='';renderWords()}
+function delWord(i){const w=store.get('words',[]);w.splice(i,1);store.set('words',w);renderWords()}
+renderWords();
+</script>
+</body>
+</html>
