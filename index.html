@@ -308,6 +308,44 @@ function analyzePoem(text){
    "次の稽古：核の2行を暗唱し、そこから別の詩を1篇育てる。";
  return {lines:lines.length,totalChars,scores,total,notes,core:core.map(l=>({i:l.i,text:l.text})),presc:presc.slice(0,4),revised,exercise,reps:reps.map(r=>r[0]),gate:(scores["像"]===1||scores["神経"]===1)};
 }
+
+const SUBST={"悲しい":"喉の奥がつまる","嬉しい":"指先が軽くなる","寂しい":"部屋の音が遠くなる","淋しい":"部屋の音が遠くなる","楽しい":"足の裏が軽い","苦しい":"息が浅くなる","辛い":"歯の根がうずく","つらい":"歯の根がうずく","怖い":"背すじに冷たいものが走る","切ない":"胸の骨がきしむ","懐かしい":"昔の匂いが鼻の奥に立つ","愛しい":"触れれば壊れそうに温い","虚しい":"手の中に何も残らない","むなしい":"手の中に何も残らない","悔しい":"爪が掌に食いこむ","幸せ":"体温が少し上がる"};
+function makeBoldRevision(text, r){
+ const raw=text.split(/\n/).map(s=>s.trim()).filter(s=>s.length>0);
+ const changes=[]; let substCount=0, splitCount=0;
+ const scoreOf=t=>{const c=cntWords(t,LEX.concrete),a=cntWords(t,LEX.abstract),e=cntWords(t,LEX.emotion),x=cntWords(t,LEX.explain),b=cntWords(t,LEX.body),f=cntWords(t,LEX.filler);
+   return {sc:c.n*2+b.n-a.n*0.7-e.n*1.2-x.n*1.5-f.n*0.5, concrete:c.hits}};
+ // 0. まず置換：感情名を身体の言葉へ（落とす前に直す）
+ let work=raw.map(ln=>{let t=ln; Object.keys(SUBST).forEach(k=>{if(t.includes(k)){t=t.split(k).join(SUBST[k]); substCount++}});
+   t=t.replace(/とても|本当に|なんか/g,"");
+   const xi=LEX.explain.map(w=>t.indexOf(w)).filter(v=>v>2); if(xi.length&&scoreOf(t).concrete.length)t=t.slice(0,Math.min(...xi)).replace(/[、,]+$/,"");
+   return t.trim()}).filter(t=>t.length>0);
+ if(substCount)changes.push("感情名を身体の言葉に替えた（"+substCount+"か所）― 名で済ませず、身体で書く");
+ // 1. 大胆に落とす：説明・教訓だけの行、観念だけの行
+ let kept=work.map(t=>({t,...scoreOf(t)})).filter(o=>{const x=cntWords(o.t,LEX.explain),a=cntWords(o.t,LEX.abstract); return !(x.n&&o.concrete.length===0)&&!(a.n>=2&&o.concrete.length===0)});
+ const dropped=work.length-kept.length; if(dropped)changes.push("説明・教訓・観念だけの行を落とした（"+dropped+"行）");
+ // 2. さらに弱い行を落とす（最低4行は残す）
+ if(kept.length>5){const sorted=[...kept].sort((a,b)=>b.sc-a.sc); const keepN=Math.max(4,Math.ceil(kept.length*0.65)); const thresh=sorted[keepN-1].sc; const k2=kept.filter(o=>o.sc>=thresh); if(k2.length>=4&&k2.length<kept.length){changes.push("弱い行をさらに落とした（"+(kept.length-k2.length)+"行）― 核の周りの枝を切る"); kept=k2}}
+ const fragEnd=/[でにのをはがもへとや、,]$/;
+ const complete=o=>!fragEnd.test(o.t)&&o.t.length>=6;
+ // 3. 一番強い行を冒頭へ
+ if(kept.length>=3){const best=[...kept].filter(complete).sort((a,b)=>b.sc-a.sc)[0]; if(best){const bi=kept.indexOf(best); if(bi>0){kept.splice(bi,1); kept.unshift(best); changes.push("一番強い行を冒頭へ動かした ― 最初の一行で掴む")}}}
+ // 4. 結末は具体の像で
+ if(kept.length>=3){const last=kept[kept.length-1]; if(last.concrete.length===0){const cand=[...kept].filter(o=>o.concrete.length>0&&complete(o)).sort((a,b)=>b.sc-a.sc)[0]; if(cand&&kept.indexOf(cand)<kept.length-1){kept.splice(kept.indexOf(cand),1); kept.push(cand); changes.push("結末を具体の像の行に替えた ― 説明や教訓で締めない")}}}
+ // 5. リフレイン：短く完結した強い行を繰り返す
+ let refrain=null; const cand=kept.filter(o=>o.t.length<=14&&o.concrete.length>0&&complete(o)).sort((a,b)=>b.sc-a.sc)[0];
+ if(cand){refrain=cand.t; const n=kept.filter(o=>o.t===refrain).length; if(n<2){kept.splice(Math.min(3,kept.length),0,{t:refrain,sc:0,concrete:cand.concrete}); changes.push("短い強い行「"+refrain+"」をリフレインにして繰り返した ― 朔太郎の反復")}}
+ // 6. 長い行を割る（両側が6字以上になる時だけ）
+ kept=kept.flatMap(o=>{if(o.t.length>=24){const mid=Math.floor(o.t.length/2); let cut=o.t.lastIndexOf("、",mid+5); if(cut<6)cut=o.t.indexOf("、",mid); if(cut>=6&&o.t.length-cut-1>=6){splitCount++; return [{...o,t:o.t.slice(0,cut)},{...o,t:o.t.slice(cut+1)}]}} return [o]});
+ if(splitCount)changes.push("長い行を息の切れ目で割った（"+splitCount+"行）");
+ // 7. 連に分ける（3行ごと）
+ const out=[]; kept.forEach((o,i)=>{if(i>0&&i%3===0)out.push(""); out.push(o.t)});
+ const nouns=[]; work.forEach(t=>cntWords(t,LEX.concrete).hits.forEach(n=>{if(!nouns.includes(n)&&!LEX.body.includes(n))nouns.push(n)}));
+ const inserts=[]; if(nouns.length>=3){inserts.push(nouns[0]+"は、"+nouns[2]+"の重さでできている"); inserts.push(nouns[1]+"の向こうで、"+nouns[0]+"が小さく光る")}
+ if(!changes.length)changes.push("大きな弱点がなく、冒頭と結末の配置だけを整えた");
+ return {bold:out, changes, inserts, refrain};
+}
+
 // === ADVISOR CORE END ===
 </script>
 <script>
@@ -324,6 +362,7 @@ $("#advBtn").addEventListener("click",()=>{
 const text=$("#wbody").value.trim();
 if(!text){alert("詩を書くか貼ってください。まず見本で試すこともできます");return}
 const r=analyzePoem(text);
+const bold=makeBoldRevision(text,r);
 const verdict=r.gate?"書き直しです。像か神経が1点――合計の前に、この2つを直してください。":
 r.total>=25?"詩として成立しています。あとは処方で一番弱い物差しを1つだけ攻めてください。":
 r.total>=18?"核はあります。ただし物差しの弱い所が、読後の残り方を決めています。下の処方を上から順に。":
@@ -336,11 +375,14 @@ $("#advOut").innerHTML=
 '<p class="small">'+r.lines+'行・'+r.totalChars+'字。反復の芯：'+(r.reps.length?r.reps.join("・"):"なし（朔太郎の物差しでは、芯を1つ作るのが第一処方）")+'</p>'+presc+'</div>'+
 '<div class="card"><h2>一行ずつ</h2><table><tr><th></th><th>行</th><th>批評</th></tr>'+rows+'</table></div>'+
 '<div class="card"><h2>核の2行 ― 光太郎の物差し</h2><pre>'+r.core.map(c=>c.i+"行目："+esc(c.text)).join("\n")+'</pre><p class="small">推敲は、この2行を先に固定してから。ここへ届かない行が枝です。</p>'+
-'<h3>推敲案（機械の第一稿）</h3><p class="small">説明だけの行と決まり文句を落とし、感情名と曖昧な副詞を抜いた素稿です。完成形ではなく、ここからあなたの手で。</p><pre id="revPre">'+esc(r.revised.join("\n"))+'</pre>'+
-'<button class="btn" id="revLoad">推敲案を工房に載せる</button> <button class="btn ghost" id="revSave">推敲案を保存</button>'+
+'<h3>推敲案 ― 大胆版</h3><p class="small">落とす・替える・動かす・繰り返すまでやった版です。元の順序と締めは守っていません。何をしたかは下に全部書いてあります。</p><pre id="revPre">'+esc(bold.bold.join("\n"))+'</pre>'+
+'<h3>何をどう変えたか</h3><p>'+bold.changes.map(c=>"・"+esc(c)).join("<br>")+'</p>'+
+(bold.inserts.length?'<h3>差し込み候補 ― 賢治の衝突</h3><p class="small">詩の中の遠い具体同士をぶつけた新しい行の候補です。気に入ったものだけ、自分の言葉に直して入れてください。</p><pre>'+esc(bold.inserts.join("\n"))+'</pre>':"")+
+'<button class="btn" id="revLoad">大胆版を工房に載せる</button> <button class="btn ghost" id="revSave">大胆版を保存</button>'+
+'<details><summary>保守版（軽い手入れだけの推敲案）</summary><pre>'+esc(r.revised.join("\n"))+'</pre></details>'+
 '<h3>'+esc(r.exercise)+'</h3></div>';
-$("#revLoad").addEventListener("click",()=>{$("#wbody").value=r.revised.join("\n");wStat();window.scrollTo(0,0)});
-$("#revSave").addEventListener("click",()=>{mine.unshift({title:($("#wtitle").value.trim()||"無題")+"（推敲案）",body:r.revised.join("\n"),date:new Date().toLocaleDateString("ja-JP")});store.set("mine",mine);mineShow();alert("推敲案を保存しました")});
+$("#revLoad").addEventListener("click",()=>{$("#wbody").value=bold.bold.join("\n");wStat();window.scrollTo(0,0)});
+$("#revSave").addEventListener("click",()=>{mine.unshift({title:($("#wtitle").value.trim()||"無題")+"（大胆版）",body:bold.bold.join("\n"),date:new Date().toLocaleDateString("ja-JP")});store.set("mine",mine);mineShow();alert("大胆版を保存しました")});
 $("#advOut").scrollIntoView({behavior:"smooth"});
 });
 wStat();
