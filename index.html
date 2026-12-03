@@ -244,7 +244,7 @@ explain:["だから","つまり","ということ","なのだ","のである","�
 function cntWords(line,arr){let n=0,hits=[];arr.forEach(w=>{if(line.includes(w)){n++;hits.push(w)}});return{n,hits}}
 function clamp(v){return Math.max(1,Math.min(5,Math.round(v)))}
 // === ADVISOR CORE START ===
-function analyzePoem(text){
+function analyzePoem(text,title){
  const raw=text.split(/\n/), lines=raw.map(s=>s.trim()).filter(s=>s.length>0);
  const totalChars=lines.join("").length;
  const perLine=lines.map((ln,i)=>{
@@ -306,7 +306,28 @@ function analyzePoem(text){
    weakest[0]==="圧縮"?"次の稽古：この詩を半分の行数にする。光太郎の圧縮を今日中に一度やる。":
    weakest[0]==="神経"?"次の稽古：感情名禁止で、同じ場面を身体の言葉だけで書き直す。朔太郎の週へ戻る。":
    "次の稽古：核の2行を暗唱し、そこから別の詩を1篇育てる。";
- return {lines:lines.length,totalChars,scores,total,notes,core:core.map(l=>({i:l.i,text:l.text})),presc:presc.slice(0,4),revised,exercise,reps:reps.map(r=>r[0]),gate:(scores["像"]===1||scores["神経"]===1)};
+ // 全体の文脈：支配的な具体、浮いた行、冒頭と結末の関係
+ const nounFreq={}; perLine.forEach(l=>l.concrete.hits.forEach(n=>{nounFreq[n]=(nounFreq[n]||0)+1}));
+ const domNouns=Object.entries(nounFreq).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+ const outliers=perLine.filter(l=>l.concrete.n>0&&!l.concrete.hits.some(n=>domNouns.includes(n))&&l.abstract.n===0).map(l=>l.i);
+ const firstWords=(lines[0]||"").split(/[、,。\s]+/).filter(w=>w.length>=2);
+ const echoEnd=firstWords.some(w=>(lines[lines.length-1]||"").includes(w));
+ const ctx={domNouns,outliers,echoEnd,
+   scene: domNouns.length?("この詩の世界は「"+domNouns.join("・")+"」で出来ている。題も冒頭も結末も、まずこの核と合っているかで見る"):"具体の核がまだ定まらない。世界の中心になる物を1つ決めることが先",
+   arc: echoEnd?"冒頭の言葉が結末に帰ってきている（円環）。題がこの円環の外にいると浮く":"冒頭と結末は別の言葉で立っている（直線）。結末の行が冒頭の像と無関係に新しければ、唐突さとして読まれる"};
+ // 題の添削
+ const tt=(title||"").trim();
+ const tConc=cntWords(tt,LEX.concrete),tAbs=cntWords(tt,LEX.abstract),tEmo=cntWords(tt,LEX.emotion);
+ const titleNotes=[];
+ if(!tt)titleNotes.push("題がない。題は読者が最初に触れる一行であり、本文の核を指す名でなければならない。推敲案で候補を付けた");
+ if(tEmo.n)titleNotes.push("題に感情名（"+tEmo.hits.join("・")+"）が入っている。本文で禁じたことを題でやってしまっている。身体か物に替える");
+ if(tt&&tConc.n===0&&tAbs.n>=1)titleNotes.push("題が観念だけ（"+tAbs.hits.join("・")+"）で、触れる物がない。本文で一番強い物を題に上げる");
+ if(tt&&tConc.n>0&&!lines.join("").includes(tConc.hits[0]))titleNotes.push("題の物（"+tConc.hits[0]+"）が本文に出てこない。題と本文が別の詩になっている。どちらかを寄せる");
+ if(tt&&tConc.n>0&&lines.join("").includes(tConc.hits[0]))titleNotes.push("題の物（"+tConc.hits[0]+"）は本文の核と合っている。この一致は守る");
+ if(tt.length>18)titleNotes.push("題が長い（"+tt.length+"字）。題は説明文ではない。一番強い名詞の塊まで削る");
+ if(tt&&lines.some(l=>l===tt))titleNotes.push("題と本文の一行が同じ。本文で繰り返すなら反復として効くが、単なる重複なら題をずらす");
+ const titleAna={title:tt,notes:titleNotes,concrete:tConc.hits};
+ return {lines:lines.length,totalChars,scores,total,notes,core:core.map(l=>({i:l.i,text:l.text})),presc:presc.slice(0,4),revised,exercise,reps:reps.map(r=>r[0]),gate:(scores["像"]===1||scores["神経"]===1),ctx,titleAna};
 }
 
 const SUBST={"悲しい":"喉の奥がつまる","嬉しい":"指先が軽くなる","寂しい":"部屋の音が遠くなる","淋しい":"部屋の音が遠くなる","楽しい":"足の裏が軽い","苦しい":"息が浅くなる","辛い":"歯の根がうずく","つらい":"歯の根がうずく","怖い":"背すじに冷たいものが走る","切ない":"胸の骨がきしむ","懐かしい":"昔の匂いが鼻の奥に立つ","愛しい":"触れれば壊れそうに温い","虚しい":"手の中に何も残らない","むなしい":"手の中に何も残らない","悔しい":"爪が掌に食いこむ","幸せ":"体温が少し上がる"};
@@ -343,7 +364,18 @@ function makeBoldRevision(text, r){
  const nouns=[]; work.forEach(t=>cntWords(t,LEX.concrete).hits.forEach(n=>{if(!nouns.includes(n)&&!LEX.body.includes(n))nouns.push(n)}));
  const inserts=[]; if(nouns.length>=3){inserts.push(nouns[0]+"は、"+nouns[2]+"の重さでできている"); inserts.push(nouns[1]+"の向こうで、"+nouns[0]+"が小さく光る")}
  if(!changes.length)changes.push("大きな弱点がなく、冒頭と結末の配置だけを整えた");
- return {bold:out, changes, inserts, refrain};
+ // 題の作り直し：核の名詞・リフレイン・核の行から候補を作る
+ const allNouns=[]; raw.forEach(t=>cntWords(t,LEX.concrete).hits.forEach(n=>{if(!allNouns.includes(n)&&!LEX.body.includes(n))allNouns.push(n)}));
+ const titleCands=[];
+ if(allNouns.length>=2)titleCands.push(allNouns[0]+"の"+allNouns[1]);
+ if(refrain&&refrain.length<=14)titleCands.push(refrain);
+ const coreLine=(r.core&&r.core[0])?r.core[0].text:""; if(coreLine){const seg=coreLine.split("、")[0]; if(seg&&seg.length<=14&&!titleCands.includes(seg))titleCands.push(seg)}
+ if(allNouns.length>=1&&!titleCands.length)titleCands.push(allNouns[0]);
+ const curTitle=(r.titleAna&&r.titleAna.title)||"";
+ const newTitle=titleCands.find(c=>c!==curTitle)||"";
+ if(newTitle){if(curTitle)changes.unshift("題を「"+curTitle+"」から「"+newTitle+"」へ ― 題も本文の一部として直した"); else changes.unshift("題がなかったので「"+newTitle+"」を付けた ― 核の名詞から作った題")}
+ const boldOut=newTitle?["題："+newTitle,"",...out]:out;
+ return {bold:boldOut, changes, inserts, refrain, newTitle, titleCands};
 }
 
 // === ADVISOR CORE END ===
@@ -361,7 +393,7 @@ function esc(s){return s.replace(/</g,"&lt;")}
 $("#advBtn").addEventListener("click",()=>{
 const text=$("#wbody").value.trim();
 if(!text){alert("詩を書くか貼ってください。まず見本で試すこともできます");return}
-const r=analyzePoem(text);
+const r=analyzePoem(text,$("#wtitle").value);
 const bold=makeBoldRevision(text,r);
 const verdict=r.gate?"書き直しです。像か神経が1点――合計の前に、この2つを直してください。":
 r.total>=25?"詩として成立しています。あとは処方で一番弱い物差しを1つだけ攻めてください。":
@@ -372,16 +404,19 @@ const presc=r.presc.map((p,i)=>'<div class="presc"><b>処方'+(i+1)+' ― '+p.po
 const rows=r.notes.map(n=>'<tr><td class="lineno">'+n.i+'</td><td class="linetext">'+esc(n.text)+'</td><td>'+n.notes.map(x=>'<span class="tag">'+(x.k==="good"?"良い":x.k==="bad"?"斬る":"注意")+'</span>'+esc(x.t)).join("<br>")+'</td></tr>').join("");
 $("#advOut").innerHTML=
 '<div class="card"><h2>批評 ― 合計 '+r.total+' / 35</h2><p><b>'+verdict+'</b></p>'+bars+
-'<p class="small">'+r.lines+'行・'+r.totalChars+'字。反復の芯：'+(r.reps.length?r.reps.join("・"):"なし（朔太郎の物差しでは、芯を1つ作るのが第一処方）")+'</p>'+presc+'</div>'+
+'<p class="small">'+r.lines+'行・'+r.totalChars+'字。反復の芯：'+(r.reps.length?r.reps.join("・"):"なし（朔太郎の物差しでは、芯を1つ作るのが第一処方）")+'</p>'+presc+
+ '<h3>題の添削</h3><p>'+(r.titleAna.notes.length?r.titleAna.notes.map(n=>"・"+esc(n)).join("<br>"):"題は本文の核と合っています。")+'</p>'+
+ '<h3>全体の文脈</h3><p>・'+esc(r.ctx.scene)+'<br>・'+esc(r.ctx.arc)+(r.ctx.outliers.length?'<br>・文脈から浮いている行：'+r.ctx.outliers.join("、")+'行目 ― 核の言葉と1語も共有していない。削るか、核との接続を1語作る':'')+'</p></div>'+
 '<div class="card"><h2>一行ずつ</h2><table><tr><th></th><th>行</th><th>批評</th></tr>'+rows+'</table></div>'+
 '<div class="card"><h2>核の2行 ― 光太郎の物差し</h2><pre>'+r.core.map(c=>c.i+"行目："+esc(c.text)).join("\n")+'</pre><p class="small">推敲は、この2行を先に固定してから。ここへ届かない行が枝です。</p>'+
 '<h3>推敲案 ― 大胆版</h3><p class="small">落とす・替える・動かす・繰り返すまでやった版です。元の順序と締めは守っていません。何をしたかは下に全部書いてあります。</p><pre id="revPre">'+esc(bold.bold.join("\n"))+'</pre>'+
-'<h3>何をどう変えたか</h3><p>'+bold.changes.map(c=>"・"+esc(c)).join("<br>")+'</p>'+
+ '<h3>何をどう変えたか</h3><p>'+bold.changes.map(c=>"・"+esc(c)).join("<br>")+'</p>'+
+ (bold.titleCands&&bold.titleCands.length?'<h3>新しい題の候補</h3><p>'+bold.titleCands.map((c,i)=>(i===0?"本命：":"候補：")+esc(c)).join("<br>")+'<br><span class="small">大胆版の冒頭には本命を「題：」として付けた。「大胆版を工房に載せる」と題名欄にも入る。</span></p>':"")+
 (bold.inserts.length?'<h3>差し込み候補 ― 賢治の衝突</h3><p class="small">詩の中の遠い具体同士をぶつけた新しい行の候補です。気に入ったものだけ、自分の言葉に直して入れてください。</p><pre>'+esc(bold.inserts.join("\n"))+'</pre>':"")+
 '<button class="btn" id="revLoad">大胆版を工房に載せる</button> <button class="btn ghost" id="revSave">大胆版を保存</button>'+
 '<details><summary>保守版（軽い手入れだけの推敲案）</summary><pre>'+esc(r.revised.join("\n"))+'</pre></details>'+
 '<h3>'+esc(r.exercise)+'</h3></div>';
-$("#revLoad").addEventListener("click",()=>{$("#wbody").value=bold.bold.join("\n");wStat();window.scrollTo(0,0)});
+$("#revLoad").addEventListener("click",()=>{$("#wbody").value=bold.bold.filter(l=>!l.startsWith("題：")).join("\n").replace(/^\n+/,"");if(bold.newTitle)$("#wtitle").value=bold.newTitle;wStat();window.scrollTo(0,0)});
 $("#revSave").addEventListener("click",()=>{mine.unshift({title:($("#wtitle").value.trim()||"無題")+"（大胆版）",body:bold.bold.join("\n"),date:new Date().toLocaleDateString("ja-JP")});store.set("mine",mine);mineShow();alert("大胆版を保存しました")});
 $("#advOut").scrollIntoView({behavior:"smooth"});
 });
